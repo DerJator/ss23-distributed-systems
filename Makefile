@@ -1,0 +1,34 @@
+JC = javac
+CLASSPATH = $(DIR_OUT):$(shell printf %s: $(DIR_LIB)/**/*.jar).
+JCFLAGS = -d $(DIR_OUT) -sourcepath $(DIR_SRC) -classpath $(CLASSPATH)
+
+DIR_SRC := ./src
+DIR_OUT := ./out
+DIR_LIB := ./lib
+
+SRC_FILES := $(shell find $(DIR_SRC) -name "*.java")
+CLASS_FILES := $(patsubst %.java, $(DIR_OUT)/%.class, $(SRC_FILES:$(DIR_SRC)/%=%))
+
+########################################
+
+.PHONY: all
+
+all: $(CLASS_FILES)
+run-rmi: $(DIR_OUT)/vs/rmi/VSAuctionRMIClient.class
+	java -classpath $(CLASSPATH) vs.rmi.VSAuctionRMIClient
+
+$(DIR_OUT)/%.class: $(DIR_SRC)/%.java
+	$(JC) $(JCFLAGS) $<
+
+
+
+.PHONY: clean info
+clean:
+	-rm -r $(DIR_OUT)
+info:
+	$(info CLASSPATH:)
+	$(info $(CLASSPATH))
+	$(info SRC_FILES:)
+	$(info $(SRC_FILES))
+	$(info CLASS_FILES:)
+	$(info $(CLASS_FILES))
