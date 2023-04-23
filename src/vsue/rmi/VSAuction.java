@@ -8,6 +8,7 @@ public class VSAuction {
 
 	/* The currently highest bid for this auction. */
 	private int price;
+	private String highestBidder;
 
 
 	public VSAuction(String name, int startingPrice) {
@@ -24,4 +25,15 @@ public class VSAuction {
 		return price;
 	}
 
+	public void setPrice(int price){
+		this.price = price;
+	}
+
+	public String getHighestBidder(){
+		return highestBidder;
+	}
+
+	public void setHighestBidder(String highestBidder){
+		this.highestBidder = highestBidder;
+	}
 }
