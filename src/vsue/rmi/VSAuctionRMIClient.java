@@ -35,6 +35,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		try {
 			Registry registry = LocateRegistry.getRegistry(registryHost, registryPort);
 			auctionService = (VSAuctionService) registry.lookup("auctionService");
+			UnicastRemoteObject.exportObject(this, 0);
 		} catch (RemoteException | NotBoundException e) {
 			throw new RuntimeException(e);
 		}
@@ -44,6 +45,11 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		/*
 		 * TODO: Implement client shutdown code
 		 */
+		try {
+			UnicastRemoteObject.unexportObject(this, true);
+		} catch (NoSuchObjectException e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 
