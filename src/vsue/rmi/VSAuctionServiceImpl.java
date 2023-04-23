@@ -28,6 +28,7 @@ public class VSAuctionServiceImpl implements VSAuctionService{
 
     @Override
     public VSAuction[] getAuctions() throws RemoteException {
+        System.out.println("USER REQUEST: GET AUCTIONS");
         VSAuction[] auctionArray = new VSAuction[auctionArrayList.size()];
         auctionArray = auctionArrayList.toArray(auctionArray);
         return auctionArray;
