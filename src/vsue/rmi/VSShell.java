@@ -38,7 +38,8 @@ public abstract class VSShell {
 				boolean loop = processCommand(args);
 				if (!loop) break;
 			} catch (IllegalArgumentException iae) {
-				System.err.println(iae.getMessage());
+				// System.err.println(iae.getMessage());
+				iae.printStackTrace(); // TODO change back
 			}
 		}
 
