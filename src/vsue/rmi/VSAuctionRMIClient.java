@@ -3,12 +3,19 @@ package vsue.rmi;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.rmi.NoSuchObjectException;
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.rmi.server.UnicastRemoteObject;
 
 
 public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler {
 
 	// The user name provided via command line.
 	private final String userName;
+	private VSAuctionService auctionService;
 
 
 	public VSAuctionRMIClient(String userName) {
@@ -24,6 +31,13 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		/*
 		 * TODO: Implement client startup code
 		 */
+
+		try {
+			Registry registry = LocateRegistry.getRegistry(registryHost, registryPort);
+			auctionService = (VSAuctionService) registry.lookup("auctionService");
+		} catch (RemoteException | NotBoundException e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 	public void shutdown() {
@@ -42,6 +56,15 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		/*
 		 * TODO: Implement event handler
 		 */
+		switch (event){
+			case AUCTION_END -> {
+				try {
+					UnicastRemoteObject.unexportObject(auction, true);
+				} catch (NoSuchObjectException e) {
+					throw new RuntimeException(e);
+				}
+			}
+		}
 	}
 
 
@@ -53,18 +76,44 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		/*
 		 * TODO: Register auction
 		 */
+
+		VSAuction auction = new VSAuction(auctionName, startingPrice);
+		try {
+			UnicastRemoteObject.exportObject(auction, 0);
+		} catch (RemoteException e) {
+			throw new RuntimeException(e);
+		}
+		try {
+			auctionService.registerAuction(auction, duration, this);
+		} catch (VSAuctionException | RemoteException e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 	public void list() {
 		/*
 		 * TODO: List all auctions that are currently in progress
 		 */
+		VSAuction[] auctions;
+		try {
+			auctions = auctionService.getAuctions();
+		} catch (RemoteException e) {
+			throw new RuntimeException(e);
+		}
+		for(VSAuction auction: auctions){
+			System.out.println(auction.getName() + ": " + auction.getPrice() + ", " + auction.getHighestBidder());
+		}
 	}
 
 	public void bid(String auctionName, int price) {
 		/*
 		 * TODO: Place a new bid
 		 */
+		try {
+			auctionService.placeBid(userName, auctionName, price, this);
+		} catch (VSAuctionException | RemoteException e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 

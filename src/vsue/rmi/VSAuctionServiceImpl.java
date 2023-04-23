@@ -2,10 +2,18 @@ package vsue.rmi;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class VSAuctionServiceImpl implements VSAuctionService{
 
     private final ArrayList<VSAuction> auctionArrayList = new ArrayList<>();
+    private final HashMap<String, VSAuctionEventHandler> userToClientMapping = new HashMap<>();
+
+
+    public void registerAuction(String auctionName, int price, int duration, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
+        VSAuction auction = new VSAuction(auctionName, price);
+        registerAuction(auction, duration, handler);
+    }
 
     @Override
     public void registerAuction(VSAuction auction, int duration, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
@@ -38,9 +46,14 @@ public class VSAuctionServiceImpl implements VSAuctionService{
         }
 
         if (auction.getPrice() < price){
-            handler.handleEvent(VSAuctionEventType.HIGHER_BID, auction); // TODO stimmt das?
+            if (!auction.getHighestBidder().equals(VSAuction.DEFAULT_HIGHEST_BIDDER)){
+                userToClientMapping
+                        .get(auction.getHighestBidder())
+                        .handleEvent(VSAuctionEventType.HIGHER_BID, auction);
+            }
             auction.setPrice(price);
             auction.setHighestBidder(userName);
+            userToClientMapping.put(userName, handler);
             return true;
         } else {
             return false;
@@ -55,6 +68,11 @@ public class VSAuctionServiceImpl implements VSAuctionService{
         }
         try {
             handler.handleEvent(VSAuctionEventType.AUCTION_END, auction);
+            if (!auction.getName().equals(VSAuction.DEFAULT_HIGHEST_BIDDER)){
+                userToClientMapping
+                        .get(auction.getHighestBidder())
+                        .handleEvent(VSAuctionEventType.AUCTION_WON, auction);
+            }
         } catch (RemoteException e) {
             throw new RuntimeException(e);
         }
