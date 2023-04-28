@@ -64,11 +64,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		 */
 		switch (event){
 			case AUCTION_END -> {
-				try {
-					UnicastRemoteObject.unexportObject(auction, true);
-				} catch (NoSuchObjectException e) {
-					throw new RuntimeException(e);
-				}
+				System.out.println("Auction ended: " + auction.getName());
 			}
 		}
 	}
@@ -84,11 +80,11 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		 */
 
 		VSAuction auction = new VSAuction(auctionName, startingPrice);
-		try {
+		/*try {
 			UnicastRemoteObject.exportObject(auction, 0);
 		} catch (RemoteException e) {
 			throw new RuntimeException(e);
-		}
+		}*/
 		try {
 			auctionService.registerAuction(auction, duration, this);
 		} catch (VSAuctionException | RemoteException e) {

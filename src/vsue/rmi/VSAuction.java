@@ -1,9 +1,10 @@
 package vsue.rmi;
 
 
+import java.io.Serializable;
 import java.rmi.Remote;
 
-public class VSAuction implements Remote {
+public class VSAuction implements Remote, Serializable {
 
 	/* The auction name. */
 	private final String name;

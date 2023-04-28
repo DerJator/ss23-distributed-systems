@@ -69,7 +69,7 @@ public class VSAuctionServiceImpl implements VSAuctionService{
         }
         try {
             handler.handleEvent(VSAuctionEventType.AUCTION_END, auction);
-            if (!auction.getName().equals(VSAuction.DEFAULT_HIGHEST_BIDDER)){
+            if (!auction.getHighestBidder().equals(VSAuction.DEFAULT_HIGHEST_BIDDER)){
                 userToClientMapping
                         .get(auction.getHighestBidder())
                         .handleEvent(VSAuctionEventType.AUCTION_WON, auction);
