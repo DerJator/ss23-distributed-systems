@@ -71,6 +71,12 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 			case AUCTION_END -> {
 				printInShell("Auction ended: " + auction.getName());
 			}
+			case HIGHER_BID -> {
+				printInShell("There is a higher bid for auction " + auction.getName() + " : " + auction.getPrice());
+			}
+			case AUCTION_WON -> {
+				printInShell("You won the auction " + auction.getName());
+			}
 		}
 	}
 

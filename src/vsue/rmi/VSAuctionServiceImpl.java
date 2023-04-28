@@ -47,12 +47,12 @@ public class VSAuctionServiceImpl implements VSAuctionService{
         }
 
         if (auction.getPrice() < price){
+            auction.setPrice(price);
             if (!auction.getHighestBidder().equals(VSAuction.DEFAULT_HIGHEST_BIDDER)){
                 userToClientMapping
                         .get(auction.getHighestBidder())
                         .handleEvent(VSAuctionEventType.HIGHER_BID, auction);
             }
-            auction.setPrice(price);
             auction.setHighestBidder(userName);
             userToClientMapping.put(userName, handler);
             return true;
@@ -73,6 +73,8 @@ public class VSAuctionServiceImpl implements VSAuctionService{
                 userToClientMapping
                         .get(auction.getHighestBidder())
                         .handleEvent(VSAuctionEventType.AUCTION_WON, auction);
+            } else {
+                handler.handleEvent(VSAuctionEventType.AUCTION_WON, auction);
             }
         } catch (RemoteException e) {
             throw new RuntimeException(e);
