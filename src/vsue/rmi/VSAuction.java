@@ -12,7 +12,7 @@ public class VSAuction implements Remote, Serializable {
 	/* The currently highest bid for this auction. */
 	private int price;
 	private String highestBidder;
-	public static final String DEFAULT_HIGHEST_BIDDER = "DEFAULT_HIGHEST_BIDDER";
+	public static final String DEFAULT_HIGHEST_BIDDER = "Auction creator";
 
 
 	public VSAuction(String name, int startingPrice) {

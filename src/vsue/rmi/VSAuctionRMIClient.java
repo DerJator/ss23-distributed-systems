@@ -101,6 +101,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		} catch (VSAuctionException | RemoteException e) {
 			throw new RuntimeException(e);
 		}
+		System.out.println("Auction registered: " + auctionName + ", Duration: " + duration + ", Starting Price: "+ startingPrice);
 	}
 
 	public void list() {
@@ -122,10 +123,16 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		/*
 		 * TODO: Place a new bid
 		 */
+		boolean successfulBid = false;
 		try {
-			auctionService.placeBid(userName, auctionName, price, this);
+			successfulBid = auctionService.placeBid(userName, auctionName, price, this);
 		} catch (VSAuctionException | RemoteException e) {
 			throw new RuntimeException(e);
+		}
+		if (successfulBid){
+			System.out.println("Successfully placed bid for auction " + auctionName + ", price: " + price);
+		} else {
+			System.out.println("Bid was not successful...");
 		}
 	}
 
