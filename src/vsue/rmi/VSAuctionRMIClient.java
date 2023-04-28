@@ -91,11 +91,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		 */
 
 		VSAuction auction = new VSAuction(auctionName, startingPrice);
-		/*try {
-			UnicastRemoteObject.exportObject(auction, 0);
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}*/
 		try {
 			auctionService.registerAuction(auction, duration, this);
 		} catch (VSAuctionException | RemoteException e) {
