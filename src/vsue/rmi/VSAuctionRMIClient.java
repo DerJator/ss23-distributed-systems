@@ -52,6 +52,11 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		}
 	}
 
+	private void printInShell(String text) {
+		System.out.println(text);
+		System.out.print("> ");
+	}
+
 
 	// #################
 	// # EVENT HANDLER #
@@ -64,7 +69,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		 */
 		switch (event){
 			case AUCTION_END -> {
-				System.out.println("Auction ended: " + auction.getName());
+				printInShell("Auction ended: " + auction.getName());
 			}
 		}
 	}
