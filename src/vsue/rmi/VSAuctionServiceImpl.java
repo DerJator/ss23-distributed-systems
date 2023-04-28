@@ -9,14 +9,8 @@ public class VSAuctionServiceImpl implements VSAuctionService{
     private final ArrayList<VSAuction> auctionArrayList = new ArrayList<>();
     private final HashMap<String, VSAuctionEventHandler> userToClientMapping = new HashMap<>();
 
-
-    public void registerAuction(String auctionName, int price, int duration, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
-        VSAuction auction = new VSAuction(auctionName, price);
-        registerAuction(auction, duration, handler);
-    }
-
     @Override
-    public void registerAuction(VSAuction auction, int duration, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
+    public synchronized void registerAuction(VSAuction auction, int duration, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
         for(VSAuction a: auctionArrayList){
             if (a.getName().equals(auction.getName())){
                 throw new VSAuctionException("Auction with same name is already present: " + auction.getName());
@@ -35,7 +29,7 @@ public class VSAuctionServiceImpl implements VSAuctionService{
     }
 
     @Override
-    public boolean placeBid(String userName, String auctionName, int price, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
+    public synchronized boolean placeBid(String userName, String auctionName, int price, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
         VSAuction auction = null;
         for(VSAuction a: auctionArrayList){
             if(a.getName().equals(auctionName)){
@@ -79,5 +73,6 @@ public class VSAuctionServiceImpl implements VSAuctionService{
         } catch (RemoteException e) {
             throw new RuntimeException(e);
         }
+        auctionArrayList.remove(auction);
     }
 }

@@ -41,6 +41,10 @@ public abstract class VSShell {
 				System.err.println(iae.getMessage());
 				// iae.printStackTrace(); // TODO change back
 			}
+			catch (Exception e) {
+				System.err.println(e.getMessage());
+			}
+			System.out.flush();
 		}
 
 		// Close input reader
