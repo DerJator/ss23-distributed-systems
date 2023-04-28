@@ -1,4 +1,5 @@
 JC = javac
+CPNOLIB = $(DIR_OUT)
 CLASSPATH = $(DIR_OUT):$(shell printf %s: $(DIR_LIB)/**/*.jar).
 JCFLAGS = -d $(DIR_OUT) -sourcepath $(DIR_SRC) -classpath $(CLASSPATH)
 
@@ -14,8 +15,10 @@ CLASS_FILES := $(patsubst %.java, $(DIR_OUT)/%.class, $(SRC_FILES:$(DIR_SRC)/%=%
 .PHONY: all
 
 all: $(CLASS_FILES)
-run-rmi: $(DIR_OUT)/vs/rmi/VSAuctionRMIClient.class
-	java -classpath $(CLASSPATH) vs.rmi.VSAuctionRMIClient
+run-rmi-client: $(DIR_OUT)/vsue/rmi/VSAuctionRMIClient.class
+	java -classpath $(CPNOLIB) vsue.rmi.VSAuctionRMIClient $(ARGS)
+run-rmi-server: $(DIR_OUT)/vsue/rmi/VSAuctionRMIServer.class
+	java -classpath $(CPNOLIB) vsue.rmi.VSAuctionRMIServer
 
 $(DIR_OUT)/%.class: $(DIR_SRC)/%.java
 	$(JC) $(JCFLAGS) $<
