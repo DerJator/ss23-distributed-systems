@@ -4,23 +4,27 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.net.Socket;
 
 public class VSConnection {
 
-    private final OutputStream out;
-    private final InputStream in;
+    private OutputStream out;
+    private InputStream in;
     private final int BUFFER_SIZE = 1024;
+    private Socket socket;
 
-    public VSConnection(OutputStream out, InputStream in){
-        this.out = out;
-        this.in = in;
+    public VSConnection(Socket socket) throws IOException {
+        this.socket = socket;
+        this.out = socket.getOutputStream();
+        this.in = socket.getInputStream();
     }
 
     public void sendChunk(byte[] chunk) throws IOException {
         out.write(chunk);
+        out.flush();
     }
 
-    public byte[] receiveChunk() throws IOException{
+    public byte[] receiveChunk() throws IOException {
         ByteBuffer oldBuffer = ByteBuffer.allocate(0);
         ByteBuffer newBuffer;
         byte[] buffer = new byte[BUFFER_SIZE];
@@ -35,6 +39,13 @@ public class VSConnection {
         }
 
         return oldBuffer.array();
+    }
+
+    public void close() throws IOException {
+        // Close the socket and its input/output streams
+        socket.close();
+        in.close();
+        out.close();
     }
 
 }

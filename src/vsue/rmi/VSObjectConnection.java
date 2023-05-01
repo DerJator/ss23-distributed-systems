@@ -25,8 +25,7 @@ public class VSObjectConnection {
         }
     }
 
-
-    public Serializable receiveObject() throws IOException, ClassNotFoundException{
+    public Serializable receiveObject() throws IOException, ClassNotFoundException {
         byte[] byteObject = connection.receiveChunk();
         ByteArrayInputStream byteIn = new ByteArrayInputStream(byteObject);
         ObjectInput objectIn = null;

@@ -10,18 +10,15 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 
-
 public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler {
 
 	// The user name provided via command line.
 	private final String userName;
 	private VSAuctionService auctionService;
 
-
 	public VSAuctionRMIClient(String userName) {
 		this.userName = userName;
 	}
-
 
 	// #############################
 	// # INITIALIZATION & SHUTDOWN #
@@ -57,7 +54,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		System.out.print("> ");
 	}
 
-
 	// #################
 	// # EVENT HANDLER #
 	// #################
@@ -67,7 +63,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		/*
 		 * TODO: Implement event handler
 		 */
-		switch (event){
+		switch (event) {
 			case AUCTION_END -> {
 				printInShell("Auction ended: " + auction.getName());
 			}
@@ -79,7 +75,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 			}
 		}
 	}
-
 
 	// ##################
 	// # CLIENT METHODS #
@@ -96,7 +91,8 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		} catch (VSAuctionException | RemoteException e) {
 			throw new RuntimeException(e);
 		}
-		System.out.println("Auction registered: " + auctionName + ", Duration: " + duration + ", Starting Price: "+ startingPrice);
+		System.out.println("Auction registered: " + auctionName + ", Duration: " + duration + ", Starting Price: "
+				+ startingPrice);
 	}
 
 	public void list() {
@@ -109,7 +105,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		} catch (RemoteException e) {
 			throw new RuntimeException(e);
 		}
-		for(VSAuction auction: auctions){
+		for (VSAuction auction : auctions) {
 			System.out.println(auction.getName() + ": " + auction.getPrice() + ", " + auction.getHighestBidder());
 		}
 	}
@@ -124,13 +120,12 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		} catch (VSAuctionException | RemoteException e) {
 			throw new RuntimeException(e);
 		}
-		if (successfulBid){
+		if (successfulBid) {
 			System.out.println("Successfully placed bid for auction " + auctionName + ", price: " + price);
 		} else {
 			System.out.println("Bid was not successful...");
 		}
 	}
-
 
 	// #########
 	// # SHELL #
@@ -138,45 +133,45 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 
 	protected boolean processCommand(String[] args) {
 		switch (args[0]) {
-		case "help":
-		case "h":
-			System.out.println("The following commands are available:\n"
-					+ "  help\n"
-					+ "  bid <auction-name> <price>\n"
-					+ "  list\n"
-					+ "  register <auction-name> <duration> [<starting-price>]\n"
-					+ "  quit"
-			);
-			break;
-		case "register":
-		case "r":
-			if (args.length < 3)
-				throw new IllegalArgumentException("Usage: register <auction-name> <duration> [<starting-price>]");
-			int duration = Integer.parseInt(args[2]);
-			int startingPrice = (args.length > 3) ? Integer.parseInt(args[3]) : 0;
-			register(args[1], duration, startingPrice);
-			break;
-		case "list":
-		case "l":
-			list();
-			break;
-		case "bid":
-		case "b":
-			if (args.length < 3) throw new IllegalArgumentException("Usage: bid <auction-name> <price>");
-			int price = Integer.parseInt(args[2]);
-			bid(args[1], price);
-			break;
-		case "exit":
-		case "quit":
-		case "x":
-		case "q":
-			return false;
-		default:
-			throw new IllegalArgumentException("Unknown command: " + args[0] + "\nUse \"help\" to list available commands");
+			case "help":
+			case "h":
+				System.out.println("The following commands are available:\n"
+						+ "  help\n"
+						+ "  bid <auction-name> <price>\n"
+						+ "  list\n"
+						+ "  register <auction-name> <duration> [<starting-price>]\n"
+						+ "  quit");
+				break;
+			case "register":
+			case "r":
+				if (args.length < 3)
+					throw new IllegalArgumentException("Usage: register <auction-name> <duration> [<starting-price>]");
+				int duration = Integer.parseInt(args[2]);
+				int startingPrice = (args.length > 3) ? Integer.parseInt(args[3]) : 0;
+				register(args[1], duration, startingPrice);
+				break;
+			case "list":
+			case "l":
+				list();
+				break;
+			case "bid":
+			case "b":
+				if (args.length < 3)
+					throw new IllegalArgumentException("Usage: bid <auction-name> <price>");
+				int price = Integer.parseInt(args[2]);
+				bid(args[1], price);
+				break;
+			case "exit":
+			case "quit":
+			case "x":
+			case "q":
+				return false;
+			default:
+				throw new IllegalArgumentException(
+						"Unknown command: " + args[0] + "\nUse \"help\" to list available commands");
 		}
 		return true;
 	}
-
 
 	// ########
 	// # MAIN #
@@ -189,7 +184,8 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 
 	private static void checkArguments(String[] args) {
 		if (args.length < 3) {
-			System.err.println("usage: java " + VSAuctionRMIClient.class.getName() + " <user-name> <registry_host> <registry_port>");
+			System.err.println("usage: java " + VSAuctionRMIClient.class.getName()
+					+ " <user-name> <registry_host> <registry_port>");
 			System.exit(1);
 		}
 	}
