@@ -47,8 +47,14 @@ public class VSServer {
                     objectConnection.sendObject(object);
                 }
             } catch (IOException | ClassNotFoundException e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }
+    }
+
+
+    public static void main(String args[]) throws Exception {
+        VSServer server = new VSServer(12345);
+        server.start();
     }
 }
