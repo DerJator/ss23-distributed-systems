@@ -41,4 +41,8 @@ public class VSAuction implements Remote, Serializable {
 	public void setHighestBidder(String highestBidder){
 		this.highestBidder = highestBidder;
 	}
+
+	public String toString() {
+		return name + " | " + price + " | " + highestBidder;
+	}
 }
