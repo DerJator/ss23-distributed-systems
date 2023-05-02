@@ -36,6 +36,7 @@ public class VSConnection {
             newBuffer.put(oldBuffer);
             newBuffer.put(buffer, oldSize, size);
             oldBuffer = newBuffer;
+            if(size < BUFFER_SIZE) break;
         }
 
         return oldBuffer.array();
