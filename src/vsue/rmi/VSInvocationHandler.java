@@ -1,0 +1,56 @@
+package vsue.rmi;
+import java.io.IOException;
+import java.io.Serializable;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.net.Socket;
+
+public class VSInvocationHandler implements InvocationHandler, Serializable {
+    private VSRemoteReference reference;
+    private Socket socket;
+    VSObjectConnection objectConnection;
+
+
+    public VSInvocationHandler(VSRemoteReference remoteReference){
+        reference = remoteReference;
+    }
+
+    @Override
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        System.out.println("[Proxy] Methode: " + method.getName());
+        if(args != null) {
+            System.out.println("[Proxy] Args: " + args.length);
+        }
+
+        try {
+            startConnection();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        // TODO: Structure of the query depends on the implementation on the server side (multiple calls or compact it)
+        // Send reference to object on server (2.1 (2)),
+        objectConnection.sendObject(reference);
+        // Send method information to identify method
+        objectConnection.sendObject(method.getName());
+        objectConnection.sendObject(method.getReturnType());
+        objectConnection.sendObject(args);
+
+        // Get function return value (2.1 (3))
+        Object response = objectConnection.receiveObject();
+        objectConnection.close(); // (2.1 (4))
+
+        return response;
+    }
+
+
+    // Establish connection to server (2.1 (1))
+    public void startConnection() throws IOException{
+        // Connect to the server
+        socket = new Socket(reference.getHost(), reference.getPort());
+
+        // Wrap the VSConnection in a VSObjectConnection
+        VSConnection connection = new VSConnection(socket);
+        objectConnection = new VSObjectConnection(connection);
+    }
+}
