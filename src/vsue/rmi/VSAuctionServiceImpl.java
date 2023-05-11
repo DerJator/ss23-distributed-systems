@@ -17,11 +17,12 @@ public class VSAuctionServiceImpl implements VSAuctionService{
             }
         }
         new Thread(() -> awaitAuctionEnd(auction, duration, handler)).start();
+        //TODO: Better: One thread handles end of all auctions (TimerTask)
         auctionArrayList.add(auction);
     }
 
     @Override
-    public VSAuction[] getAuctions() throws RemoteException {
+    public synchronized VSAuction[] getAuctions() throws RemoteException {
         System.out.println("USER REQUEST: GET AUCTIONS");
         VSAuction[] auctionArray = new VSAuction[auctionArrayList.size()];
         auctionArray = auctionArrayList.toArray(auctionArray);
@@ -29,7 +30,7 @@ public class VSAuctionServiceImpl implements VSAuctionService{
     }
 
     @Override
-    public synchronized boolean placeBid(String userName, String auctionName, int price, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException {
+    public synchronized boolean placeBid(String userName, String auctionName, int price, VSAuctionEventHandler handler) throws VSAuctionException, RemoteException { //TODO: Remove exceptions, handle server-side
         VSAuction auction = null;
         for(VSAuction a: auctionArrayList){
             if(a.getName().equals(auctionName)){
@@ -45,7 +46,7 @@ public class VSAuctionServiceImpl implements VSAuctionService{
             if (!auction.getHighestBidder().equals(VSAuction.DEFAULT_HIGHEST_BIDDER)){
                 userToClientMapping
                         .get(auction.getHighestBidder())
-                        .handleEvent(VSAuctionEventType.HIGHER_BID, auction);
+                        .handleEvent(VSAuctionEventType.HIGHER_BID, auction); //TODO: Use own thread for handleEvents, timeout; Client could implement bad code
             }
             auction.setHighestBidder(userName);
             userToClientMapping.put(userName, handler);

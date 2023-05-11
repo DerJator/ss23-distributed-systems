@@ -20,7 +20,7 @@ public class VSConnection {
     }
 
     public void sendChunk(byte[] chunk) throws IOException {
-        out.write(chunk);
+        out.write(chunk); //TODO: send size in the beginning to specify separation of different chunks (Important for parallel writes)
         out.flush();
     }
 
@@ -30,7 +30,7 @@ public class VSConnection {
         byte[] buffer = new byte[BUFFER_SIZE];
         int size, oldSize;
 
-        while ((size = in.read(buffer)) != -1) {
+        while ((size = in.read(buffer)) != -1) { //TODO: send size in the beginning to specify separation of different chunks
             oldSize = oldBuffer.capacity();
             newBuffer = ByteBuffer.allocate(oldSize + size);
             newBuffer.put(oldBuffer);
