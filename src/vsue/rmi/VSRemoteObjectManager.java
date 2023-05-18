@@ -1,5 +1,6 @@
 package vsue.rmi;
 
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.rmi.Remote;
 import java.util.HashMap;
@@ -36,22 +37,42 @@ public class VSRemoteObjectManager {
         return instance;
     }
 
-    // The generated proxy needs to be put in a registry which VSAuctionServer needs to implement
+    // TODO: The generated proxy needs to be put in a registry which VSAuctionServer needs to implement
     public synchronized Remote exportObject(Remote object){
         // Create InvocationHandler
-        // objectId = Method.toGenericString
         VSRemoteReference reference = new VSRemoteReference(host, port, currentObjID);
         VSInvocationHandler handler = new VSInvocationHandler(reference);
         // Return proxy for 'object'
         ClassLoader ldr = ClassLoader.getSystemClassLoader();
         Class<?>[] intfs = new Class[]{ object.getClass() };
         Remote proxy = (Remote) Proxy.newProxyInstance(ldr, intfs, handler);
-        objectMapping.put(currentObjID, object);
+        objectMapping.put(currentObjID, object); // Save the mapping from ID ot local object
         currentObjID++;
 
         return proxy;
     }
-    public Object invokeMethod(int objectID , String genericMethodName , Object[] args){
-        return null;
+
+
+    public Object invokeMethod(int objectID , String genericMethodName , Object[] args) throws Throwable {
+        Object o = objectMapping.get(objectID);
+        if(o == null)
+            throw new VSAuctionException("The object mapping did not find a suitable object for the given ID");
+        Method method = findObjectMethod(o, genericMethodName);
+        return method.invoke(o, args);
+    }
+
+
+    private Method findObjectMethod(Object obj, String methodName) throws VSAuctionException {
+        Class<?> c = obj.getClass();
+        do {
+            for(Class<?> intf: c.getInterfaces()) {
+                for(Method m: intf.getMethods()){
+                    System.out.printf("Is %s == %s?", m.toGenericString(), methodName);
+                    if(methodName.equals(m.toGenericString())) return m;
+                }
+            }
+        } while((c = c.getSuperclass()) != null);
+
+        throw new VSAuctionException("No method found for the given generic method name");
     }
 }
