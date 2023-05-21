@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.io.Serializable;
+import java.util.logging.Logger;
 
 public class VSServer {
     private final ServerSocket serverSocket;
@@ -14,26 +15,34 @@ public class VSServer {
     }
 
     public void start() {
-        VSRemoteObjectManager.initSingleton(
-                serverSocket.getLocalSocketAddress().toString(),
-                serverSocket.getLocalPort()
-        );
-        while (true) {
-            try {
-                // Accept incoming connections
-                Socket socket = serverSocket.accept();
+        new Thread(() -> {
+            VSRemoteObjectManager.initSingleton(
+                    "localhost",
+                    serverSocket.getLocalPort()
+            );
+            while (true) {
+                try {
+                    // Accept incoming connections
+                    Socket socket = serverSocket.accept();
 
-                // Spawn a new thread to handle the connection
-                new Thread(new ConnectionHandler(socket)).start();
-            } catch (IOException e) {
-                e.printStackTrace();
+                    // Spawn a new thread to handle the connection
+                    new Thread(new ConnectionHandler(socket)).start();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
+        }).start();
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
     }
 
     private static class ConnectionHandler implements Runnable {
         private final Socket socket;
         private VSObjectConnection objectConnection;
+        private final Logger logger = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
 
         public ConnectionHandler(Socket socket) {
             this.socket = socket;
@@ -46,11 +55,13 @@ public class VSServer {
                 VSConnection connection = new VSConnection(socket);
                 objectConnection = new VSObjectConnection(connection);
 
+                logger.info("start receiving objects");
+
                 Serializable object = objectConnection.receiveObject();
                 if (object.getClass() == VSRemoteReference.class) {
                     handleRemoteInvocation((VSRemoteReference) object);
                 } else {
-                    System.out.println("Got an object that is no remote reference: " + object);
+                    logger.warning("Got an object that is no remote reference: " + object);
                 }
 
                 objectConnection.close();

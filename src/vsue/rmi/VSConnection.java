@@ -20,26 +20,24 @@ public class VSConnection {
     }
 
     public void sendChunk(byte[] chunk) throws IOException {
-        out.write(chunk); //TODO: send size in the beginning to specify separation of different chunks (Important for parallel writes)
+        ByteBuffer b = ByteBuffer.allocate(4);
+        b.putInt(chunk.length);
+        out.write(b.array());
+        out.write(chunk);
         out.flush();
     }
 
     public byte[] receiveChunk() throws IOException {
-        ByteBuffer oldBuffer = ByteBuffer.allocate(0);
-        ByteBuffer newBuffer;
-        byte[] buffer = new byte[BUFFER_SIZE];
-        int size, oldSize;
-
-        while ((size = in.read(buffer)) != -1) { //TODO: send size in the beginning to specify separation of different chunks
-            oldSize = oldBuffer.capacity();
-            newBuffer = ByteBuffer.allocate(oldSize + size);
-            newBuffer.put(oldBuffer);
-            newBuffer.put(buffer, oldSize, size);
-            oldBuffer = newBuffer;
-            if(size < BUFFER_SIZE) break;
+        byte[] sizeBuffer = new byte[4];
+        if (in.read(sizeBuffer) != 4) {
+            System.err.println("VSConnection: the first four bytes should always tell the length of the package");
         }
-
-        return oldBuffer.array();
+        int dataSize = ByteBuffer.wrap(sizeBuffer).getInt();
+        byte[] dataBuffer = new byte[dataSize];
+        if (in.read(dataBuffer) != dataSize) {
+            System.err.println("VSConnection: the read data is shorter than expected");
+        }
+        return dataBuffer;
     }
 
     public void close() throws IOException {

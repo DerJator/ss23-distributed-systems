@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.Socket;
+import java.util.logging.Logger;
 
 public class VSInvocationHandler implements InvocationHandler, Serializable {
     private final VSRemoteReference reference;
@@ -17,7 +18,9 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-        System.out.println("[Proxy] Methode: " + method.getName());
+        Logger logger = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
+        logger.info("[Proxy] Methode: " + method.getName());
+        int argsLength;
         if(args != null) {
             System.out.println("[Proxy] Args: " + args.length);
         }
@@ -28,17 +31,21 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
             e.printStackTrace();
         }
 
+        logger.info("start sending stuff");
         // TODO: Structure of the query depends on the implementation on the server side (multiple calls or compact it)
         // Send reference to object on server (2.1 (2)),
         objectConnection.sendObject(reference);
         // Send method information to identify method
-        objectConnection.sendObject(method.getName());
+        objectConnection.sendObject(method.toGenericString());
         objectConnection.sendObject(method.getReturnType());
         objectConnection.sendObject(args);
 
+        logger.info("wait to receive results");
         // Get function return value (2.1 (3))
         Object response = objectConnection.receiveObject();
         objectConnection.close(); // (2.1 (4))
+
+        logger.info("finished");
 
         if (response instanceof Throwable) {
             throw (Throwable) response;

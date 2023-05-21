@@ -3,6 +3,7 @@ package vsue.rmi;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.rmi.Remote;
+import java.util.Arrays;
 import java.util.HashMap;
 
 public class VSRemoteObjectManager {
@@ -44,7 +45,7 @@ public class VSRemoteObjectManager {
         VSInvocationHandler handler = new VSInvocationHandler(reference);
         // Return proxy for 'object'
         ClassLoader ldr = ClassLoader.getSystemClassLoader();
-        Class<?>[] intfs = new Class[]{ object.getClass() };
+        Class<?>[] intfs = object.getClass().getInterfaces();
         Remote proxy = (Remote) Proxy.newProxyInstance(ldr, intfs, handler);
         objectMapping.put(currentObjID, object); // Save the mapping from ID ot local object
         currentObjID++;
@@ -67,12 +68,12 @@ public class VSRemoteObjectManager {
         do {
             for(Class<?> intf: c.getInterfaces()) {
                 for(Method m: intf.getMethods()){
-                    System.out.printf("Is %s == %s?", m.toGenericString(), methodName);
+                    System.out.printf("Is %s == %s?\n", m.toGenericString(), methodName);
                     if(methodName.equals(m.toGenericString())) return m;
                 }
             }
         } while((c = c.getSuperclass()) != null);
 
-        throw new VSAuctionException("No method found for the given generic method name");
+        throw new VSAuctionException("No method found for the given generic method name:" + methodName);
     }
 }
