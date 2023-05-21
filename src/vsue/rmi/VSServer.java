@@ -14,6 +14,10 @@ public class VSServer {
     }
 
     public void start() {
+        VSRemoteObjectManager.initSingleton(
+                serverSocket.getLocalSocketAddress().toString(),
+                serverSocket.getLocalPort()
+        );
         while (true) {
             try {
                 // Accept incoming connections
@@ -66,6 +70,7 @@ public class VSServer {
             try {
                 returnObject = (Serializable) VSRemoteObjectManager.getInstance().invokeMethod(objectID, methodName, args);
             } catch (Throwable e) {
+                System.out.println("Error occurred: " + e.toString());
                 objectConnection.sendObject(e);
                 return;
             }
