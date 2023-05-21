@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import java.net.Socket;
 
 public class VSInvocationHandler implements InvocationHandler, Serializable {
-    private VSRemoteReference reference;
+    private final VSRemoteReference reference;
     private Socket socket;
     VSObjectConnection objectConnection;
 
@@ -39,6 +39,10 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
         // Get function return value (2.1 (3))
         Object response = objectConnection.receiveObject();
         objectConnection.close(); // (2.1 (4))
+
+        if (response instanceof Throwable) {
+            throw (Throwable) response;
+        }
 
         return response;
     }

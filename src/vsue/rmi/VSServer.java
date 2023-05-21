@@ -7,7 +7,7 @@ import java.net.Socket;
 import java.io.Serializable;
 
 public class VSServer {
-    private ServerSocket serverSocket;
+    private final ServerSocket serverSocket;
 
     public VSServer(int port) throws IOException {
         serverSocket = new ServerSocket(port);
@@ -29,6 +29,7 @@ public class VSServer {
 
     private static class ConnectionHandler implements Runnable {
         private final Socket socket;
+        private VSObjectConnection objectConnection;
 
         public ConnectionHandler(Socket socket) {
             this.socket = socket;
@@ -39,21 +40,41 @@ public class VSServer {
             try {
                 // Wrap the VSConnection in a VSObjectConnection
                 VSConnection connection = new VSConnection(socket);
-                VSObjectConnection objectConnection = new VSObjectConnection(connection);
+                objectConnection = new VSObjectConnection(connection);
 
-                // Echo incoming objects back to the client
-                while (true) {
-                    Serializable object = objectConnection.receiveObject();
-                    objectConnection.sendObject(object);
+                Serializable object = objectConnection.receiveObject();
+                if (object.getClass() == VSRemoteReference.class) {
+                    handleRemoteInvocation((VSRemoteReference) object);
+                } else {
+                    System.out.println("Got an object that is no remote reference: " + object);
                 }
+
+                objectConnection.close();
+
             } catch (IOException | ClassNotFoundException e) {
                 System.out.println(e.getMessage());
             }
         }
+
+        private void handleRemoteInvocation(VSRemoteReference remoteReference) throws IOException, ClassNotFoundException {
+            String methodName = (String) objectConnection.receiveObject();
+            Class<?> returnType = (Class<?>) objectConnection.receiveObject();
+            Object[] args = (Object[]) objectConnection.receiveObject();
+
+            int objectID = remoteReference.getObjectID();
+            Serializable returnObject;
+            try {
+                returnObject = (Serializable) VSRemoteObjectManager.getInstance().invokeMethod(objectID, methodName, args);
+            } catch (Throwable e) {
+                objectConnection.sendObject(e);
+                return;
+            }
+            objectConnection.sendObject(returnObject);
+        }
     }
 
 
-    public static void main(String args[]) throws Exception {
+    public static void main(String[] args) throws Exception {
         VSServer server = new VSServer(12345);
         server.start();
     }
