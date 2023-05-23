@@ -3,6 +3,7 @@ package vsue.rmi;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.rmi.Remote;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 
@@ -14,6 +15,7 @@ public class VSRemoteObjectManager {
     private final int port;
     private int currentObjID = Integer.MIN_VALUE;
     private final HashMap<Integer, Remote> objectMapping = new HashMap<>();
+    private final HashMap<Remote, Object> proxyMapping = new HashMap<>();
 
 
     private VSRemoteObjectManager(String host, int port){
@@ -38,42 +40,59 @@ public class VSRemoteObjectManager {
         return instance;
     }
 
-    // TODO: The generated proxy needs to be put in a registry which VSAuctionServer needs to implement
+    // The generated proxy needs to be put in a registry which VSAuctionServer implements
     public synchronized Remote exportObject(Remote object){
         // Create InvocationHandler
         VSRemoteReference reference = new VSRemoteReference(host, port, currentObjID);
         VSInvocationHandler handler = new VSInvocationHandler(reference);
-        // Return proxy for 'object'
+
+        // Collect interfaces from object
+        ArrayList<Class<?>> intfList = new ArrayList<>(); // Use array for dynamic size
+        Class<?> c = object.getClass();
+        do {
+            intfList.addAll(Arrays.asList(c.getInterfaces()));
+        } while((c = c.getSuperclass()) != null);
+        Class<?>[] intfs = intfList.toArray(new Class<?>[0]); // Convert ArrayList to array
+
         ClassLoader ldr = ClassLoader.getSystemClassLoader();
-        Class<?>[] intfs = object.getClass().getInterfaces();
         Remote proxy = (Remote) Proxy.newProxyInstance(ldr, intfs, handler);
-        objectMapping.put(currentObjID, object); // Save the mapping from ID ot local object
+        objectMapping.put(currentObjID, object); // Save the mapping from ID to local object
         currentObjID++;
 
+        proxyMapping.put(object, proxy);
         return proxy;
     }
 
 
+    /* Invoke a method with given arguments on the object corresponding to the given ID */
     public Object invokeMethod(int objectID , String genericMethodName , Object[] args) throws Throwable {
         Object o = objectMapping.get(objectID);
         if(o == null)
             throw new VSAuctionException("The object mapping did not find a suitable object for the given ID");
         Method method = findObjectMethod(o, genericMethodName);
-        return method.invoke(o, args);
+        Object result = method.invoke(o, args);
+
+        return checkForProxy(result);
     }
 
 
+    /* Find object method from generic name in object's interfaces */
     private Method findObjectMethod(Object obj, String methodName) throws VSAuctionException {
         Class<?> c = obj.getClass();
         do {
             for(Class<?> intf: c.getInterfaces()) {
                 for(Method m: intf.getMethods()){
-                    System.out.printf("Is %s == %s?\n", m.toGenericString(), methodName);
                     if(methodName.equals(m.toGenericString())) return m;
                 }
             }
         } while((c = c.getSuperclass()) != null);
 
         throw new VSAuctionException("No method found for the given generic method name:" + methodName);
+    }
+
+
+    // If object has proxy, return proxy else the object
+    public Object checkForProxy(Object keyObject) {
+        return proxyMapping.getOrDefault(keyObject, keyObject);
     }
 }

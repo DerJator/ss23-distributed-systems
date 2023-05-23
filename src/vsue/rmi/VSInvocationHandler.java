@@ -20,9 +20,12 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         Logger logger = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
         logger.info("[Proxy] Methode: " + method.getName());
-        int argsLength;
         if(args != null) {
             System.out.println("[Proxy] Args: " + args.length);
+            // If args[i] is in the proxy map of the RemoteManager, swap it for the proxy
+            for(int i = 0; i < args.length; i++) {
+                args[i] = VSRemoteObjectManager.getInstance().checkForProxy(args[i]);
+            }
         }
 
         try {
@@ -32,7 +35,6 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
         }
 
         logger.info("start sending stuff");
-        // TODO: Structure of the query depends on the implementation on the server side (multiple calls or compact it)
         // Send reference to object on server (2.1 (2)),
         objectConnection.sendObject(reference);
         // Send method information to identify method

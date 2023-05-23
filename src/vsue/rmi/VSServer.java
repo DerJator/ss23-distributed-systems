@@ -17,7 +17,7 @@ public class VSServer {
     public void start() {
         new Thread(() -> {
             VSRemoteObjectManager.initSingleton(
-                    "localhost",
+                    "localhost", //TODO: Correct address for distributed case
                     serverSocket.getLocalPort()
             );
             while (true) {
@@ -33,7 +33,7 @@ public class VSServer {
             }
         }).start();
         try {
-            Thread.sleep(200);
+            Thread.sleep(200); //TODO: So that other thread has enough time to initialize RemoteObjectManager, improve
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }

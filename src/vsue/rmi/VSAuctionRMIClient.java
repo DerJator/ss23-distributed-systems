@@ -3,6 +3,7 @@ package vsue.rmi;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.ServerSocket;
 import java.rmi.NoSuchObjectException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -13,8 +14,8 @@ import java.rmi.server.UnicastRemoteObject;
 public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler {
 
 	// The user name provided via command line.
-	private final String userName;
-	private VSAuctionService auctionService;
+	protected final String userName;
+	protected VSAuctionService auctionService;
 
 	public VSAuctionRMIClient(String userName) {
 		this.userName = userName;
@@ -25,10 +26,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 	// #############################
 
 	public void init(String registryHost, int registryPort) {
-		/*
-		 * TODO: Implement client startup code
-		 */
-
 		try {
 			Registry registry = LocateRegistry.getRegistry(registryHost, registryPort);
 			auctionService = (VSAuctionService) registry.lookup("auctionService");
@@ -39,9 +36,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 	}
 
 	public void shutdown() {
-		/*
-		 * TODO: Implement client shutdown code
-		 */
 		try {
 			UnicastRemoteObject.unexportObject(this, true);
 		} catch (NoSuchObjectException e) {
@@ -96,9 +90,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 	}
 
 	public void list() {
-		/*
-		 * TODO: List all auctions that are currently in progress
-		 */
 		VSAuction[] auctions;
 		try {
 			auctions = auctionService.getAuctions();
@@ -111,9 +102,6 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 	}
 
 	public void bid(String auctionName, int price) {
-		/*
-		 * TODO: Place a new bid
-		 */
 		boolean successfulBid = false;
 		try {
 			successfulBid = auctionService.placeBid(userName, auctionName, price, this);
@@ -182,7 +170,7 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 		createAndExecuteClient(args);
 	}
 
-	private static void checkArguments(String[] args) {
+	protected static void checkArguments(String[] args) {
 		if (args.length < 3) {
 			System.err.println("usage: java " + VSAuctionRMIClient.class.getName()
 					+ " <user-name> <registry_host> <registry_port>");
