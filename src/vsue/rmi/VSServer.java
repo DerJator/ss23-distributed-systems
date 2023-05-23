@@ -2,9 +2,11 @@
 package vsue.rmi;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.io.Serializable;
+import java.net.UnknownHostException;
 import java.util.logging.Logger;
 
 public class VSServer {
@@ -16,8 +18,17 @@ public class VSServer {
 
     public void start() {
         new Thread(() -> {
+            InetAddress localHost;
+            try {
+                localHost = InetAddress.getLocalHost();
+            } catch(UnknownHostException e){
+                System.err.println("Error: UnknownHostException");
+                e.printStackTrace();
+                return;
+            }
+            // Initialize the RemoteObjectManager with address and port
             VSRemoteObjectManager.initSingleton(
-                    "localhost", //TODO: Correct address for distributed case
+                    localHost.getHostAddress(),
                     serverSocket.getLocalPort()
             );
             while (true) {
