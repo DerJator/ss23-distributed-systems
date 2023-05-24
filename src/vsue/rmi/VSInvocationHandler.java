@@ -36,6 +36,7 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
 
         logger.info("start sending stuff");
         // Send reference to object on server (2.1 (2)),
+        //TODO: Use RemoteException to signal misbehaviour to client related to remote execution
         objectConnection.sendObject(reference);
         // Send method information to identify method
         objectConnection.sendObject(method.toGenericString());
@@ -58,6 +59,7 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
 
 
     // Establish connection to server (2.1 (1))
+    //Note: establishing connection for every invoke is very costly for multiple 'messages' along this connection e.g. startConnection in first invoke, synchronisation
     public void startConnection() throws IOException{
         // Connect to the server
         socket = new Socket(reference.getHost(), reference.getPort());

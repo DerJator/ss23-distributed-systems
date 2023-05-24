@@ -3,6 +3,7 @@ package vsue.rmi;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -25,7 +26,7 @@ public class VSRemoteObjectManager {
     }
 
     /* Is public so that IP and port can be specified */
-    public static void initSingleton(String initHost, int initPort){
+    public synchronized static void initSingleton(String initHost, int initPort){
         if(instance == null)
             instance = new VSRemoteObjectManager(initHost, initPort);
         else
@@ -41,7 +42,7 @@ public class VSRemoteObjectManager {
     }
 
     // The generated proxy needs to be put in a registry which VSAuctionServer implements
-    public synchronized Remote exportObject(Remote object){
+    public synchronized Remote exportObject(Remote object){ // TODO: This action should start the server, Singleton
         // Create InvocationHandler
         VSRemoteReference reference = new VSRemoteReference(host, port, currentObjID);
         VSInvocationHandler handler = new VSInvocationHandler(reference);
@@ -50,7 +51,7 @@ public class VSRemoteObjectManager {
         ArrayList<Class<?>> intfList = new ArrayList<>(); // Use array for dynamic size
         Class<?> c = object.getClass();
         do {
-            intfList.addAll(Arrays.asList(c.getInterfaces()));
+            intfList.addAll(Arrays.asList(c.getInterfaces())); // Only pass interfaces which are Remote (e.g. AdminInterface should not be accessed by Client
         } while((c = c.getSuperclass()) != null);
         Class<?>[] intfs = intfList.toArray(new Class<?>[0]); // Convert ArrayList to array
 
@@ -68,7 +69,7 @@ public class VSRemoteObjectManager {
     public Object invokeMethod(int objectID , String genericMethodName , Object[] args) throws Throwable {
         Object o = objectMapping.get(objectID);
         if(o == null)
-            throw new VSAuctionException("The object mapping did not find a suitable object for the given ID");
+            throw new RemoteException("The object mapping did not find a suitable object for the given ID");
         Method method = findObjectMethod(o, genericMethodName);
         Object result = method.invoke(o, args);
 
@@ -77,7 +78,7 @@ public class VSRemoteObjectManager {
 
 
     /* Find object method from generic name in object's interfaces */
-    private Method findObjectMethod(Object obj, String methodName) throws VSAuctionException {
+    private Method findObjectMethod(Object obj, String methodName) throws RemoteException {
         Class<?> c = obj.getClass();
         do {
             for(Class<?> intf: c.getInterfaces()) {
@@ -87,7 +88,7 @@ public class VSRemoteObjectManager {
             }
         } while((c = c.getSuperclass()) != null);
 
-        throw new VSAuctionException("No method found for the given generic method name:" + methodName);
+        throw new RemoteException("No method found for the given generic method name:" + methodName);
     }
 
 

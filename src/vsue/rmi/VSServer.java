@@ -91,6 +91,7 @@ public class VSServer {
             Serializable returnObject;
             try {
                 returnObject = (Serializable) VSRemoteObjectManager.getInstance().invokeMethod(objectID, methodName, args);
+                // If you get an InvokeMethodException, extract the inner VSRemoteException to pass it to the client
             } catch (Throwable e) {
                 System.out.println("Error occurred: " + e.toString());
                 objectConnection.sendObject(e);

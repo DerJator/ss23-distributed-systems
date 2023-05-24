@@ -7,6 +7,9 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
+//TODO: Fix negative time
+//TODO: Correct Error message if auction has ended / is not existent
+
 public class VSAuctionClient extends VSAuctionRMIClient implements Remote {
     private VSRemoteObjectManager remoteObjectManager;
 
