@@ -23,10 +23,10 @@ run-vs-client: $(DIR_OUT)/vsue/rmi/VSClient.class
 	java -classpath $(CPNOLIB) vsue.rmi.VSClient $(ARGS)
 run-vs-server: $(DIR_OUT)/vsue/rmi/VSServer.class
 	java -classpath $(CPNOLIB) vsue.rmi.VSServer
-run-auction-client: $(DIR_OUT)/vsue/rmi/VSAuctionClient.class
-	java -classpath $(CPNOLIB) vsue.rmi.VSAuctionClient $(ARGS)
-run-auction-server: $(DIR_OUT)/vsue/rmi/VSAuctionServer.class
-	java -classpath $(CPNOLIB) vsue.rmi.VSAuctionServer
+run-auction-client: $(DIR_OUT)/vsue/rpc/VSAuctionClient.class
+	java -classpath $(CPNOLIB) vsue.rpc.VSAuctionClient $(ARGS)
+run-auction-server: $(DIR_OUT)/vsue/rpc/VSAuctionServer.class
+	java -classpath $(CPNOLIB) vsue.rpc.VSAuctionServer
 
 $(DIR_OUT)/%.class: $(DIR_SRC)/%.java
 	$(JC) $(JCFLAGS) $<

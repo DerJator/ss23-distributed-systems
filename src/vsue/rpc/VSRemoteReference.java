@@ -1,4 +1,4 @@
-package vsue.rmi;
+package vsue.rpc;
 
 import java.io.Serializable;
 

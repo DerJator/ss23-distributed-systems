@@ -1,4 +1,7 @@
-package vsue.rmi;
+package vsue.rpc;
+import vsue.rmi.VSConnection;
+import vsue.rmi.VSObjectConnection;
+
 import java.io.IOException;
 import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
@@ -42,6 +45,7 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
         objectConnection.sendObject(method.toGenericString());
         objectConnection.sendObject(method.getReturnType());
         objectConnection.sendObject(args);
+        // TODO: Additionally, send request ID and number of this attempt to identify request for error semantic
 
         logger.info("wait to receive results");
         // Get function return value (2.1 (3))

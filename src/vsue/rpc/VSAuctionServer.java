@@ -1,8 +1,12 @@
-package vsue.rmi;
+package vsue.rpc;
+
+import vsue.rmi.VSAuctionService;
+import vsue.rmi.VSAuctionServiceImpl;
+import vsue.rmi.VSServer;
+import vsue.rpc.VSRemoteObjectManager;
 
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
-import java.rmi.server.UnicastRemoteObject;
 import java.util.logging.Logger;
 
 public class VSAuctionServer {

@@ -1,6 +1,9 @@
 
 package vsue.rmi;
 
+import vsue.rpc.VSRemoteObjectManager;
+import vsue.rpc.VSRemoteReference;
+
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;

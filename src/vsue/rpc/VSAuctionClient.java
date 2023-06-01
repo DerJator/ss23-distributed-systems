@@ -1,4 +1,8 @@
-package vsue.rmi;
+package vsue.rpc;
+
+import vsue.rmi.VSAuctionRMIClient;
+import vsue.rmi.VSAuctionService;
+import vsue.rmi.VSServer;
 
 import java.io.IOException;
 import java.rmi.NotBoundException;
