@@ -10,6 +10,9 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.io.Serializable;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 public class VSServer {
@@ -71,12 +74,9 @@ public class VSServer {
 
                 logger.info("start receiving objects");
 
-                Serializable object = objectConnection.receiveObject();
-                if (object.getClass() == VSRemoteReference.class) {
-                    handleRemoteInvocation((VSRemoteReference) object);
-                } else {
-                    logger.warning("Got an object that is no remote reference: " + object);
-                }
+                ArrayList<Object> packet = (ArrayList<Object>) objectConnection.receiveObject();
+                VSRemoteReference reference = (VSRemoteReference) packet.remove(0);
+                handleRemoteInvocation(reference, packet);
 
                 objectConnection.close();
 
@@ -85,12 +85,14 @@ public class VSServer {
             }
         }
 
-        private void handleRemoteInvocation(VSRemoteReference remoteReference) throws IOException, ClassNotFoundException {
-            String methodName = (String) objectConnection.receiveObject();
-            Class<?> returnType = (Class<?>) objectConnection.receiveObject();
-            Object[] args = (Object[]) objectConnection.receiveObject();
+        private void handleRemoteInvocation(VSRemoteReference remoteReference, ArrayList<Object> packet) throws IOException, ClassNotFoundException {
 
             int objectID = remoteReference.getObjectID();
+            String methodName = (String) packet.get(0);
+            Object[] args = (Object[]) packet.get(1);
+            UUID callID = (UUID) packet.get(2);
+            int sequenceNr = (int) packet.get(3);
+
             Serializable returnObject;
             try {
                 returnObject = (Serializable) VSRemoteObjectManager.getInstance().invokeMethod(objectID, methodName, args);
@@ -100,7 +102,8 @@ public class VSServer {
                 objectConnection.sendObject(e);
                 return;
             }
-            objectConnection.sendObject(returnObject);
+            ArrayList<Object> returnPacket = new ArrayList<>(Arrays.asList(returnObject, callID, sequenceNr));
+            objectConnection.sendObject(returnPacket);
         }
     }
 
