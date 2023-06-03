@@ -74,11 +74,9 @@ public class VSAuctionRMIClient extends VSShell implements VSAuctionEventHandler
 	// # CLIENT METHODS #
 	// ##################
 
-	public void register(String auctionName, int duration, int startingPrice) {
-		/*
-		 * TODO: Register auction
-		 */
-
+	public void register(String auctionName, int duration, int startingPrice) throws IllegalArgumentException{
+		if(duration < 10)
+			throw new IllegalArgumentException("Duration must be at least 10 seconds");
 		VSAuction auction = new VSAuction(auctionName, startingPrice);
 		try {
 			auctionService.registerAuction(auction, duration, this);
