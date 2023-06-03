@@ -21,12 +21,12 @@ public class VSAuctionClient extends VSAuctionRMIClient implements Remote {
         super(userName);
     }
 
-    @Override
-    public void init(String registryHost, int registryPort){
+
+    public void init(String registryHost, int registryPort, int clientPort) {
         try {
-            VSServer server = new VSServer(12352);
+            VSServer server = new VSServer(clientPort);
             server.start();
-        } catch(IOException e){
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
         remoteObjectManager = VSRemoteObjectManager.getInstance();
@@ -42,13 +42,28 @@ public class VSAuctionClient extends VSAuctionRMIClient implements Remote {
 
     public static void main(String[] args) {
         checkArguments(args);
+        createAndExecuteClient(args);
+    }
+
+
+    private static void createAndExecuteClient(String[] args) {
         String userName = args[0];
-        VSAuctionRMIClient client = new VSAuctionClient(userName);
+        VSAuctionClient client = new VSAuctionClient(userName);
 
         String registryHost = args[1];
         int registryPort = Integer.parseInt(args[2]);
-        client.init(registryHost, registryPort);
+        int clientPort = Integer.parseInt(args[3]);
+        client.init(registryHost, registryPort, clientPort);
         client.shell();
         client.shutdown();
     }
+
+    protected static void checkArguments(String[] args) {
+        if (args.length < 4) {
+            System.err.println("usage: java " + VSAuctionClient.class.getName()
+                    + " <user-name> <registry_host> <registry_port> <client_port>");
+            System.exit(1);
+        }
+    }
+
 }
