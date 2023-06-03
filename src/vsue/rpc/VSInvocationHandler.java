@@ -5,6 +5,7 @@ import vsue.rmi.VSObjectConnection;
 import java.io.IOException;
 import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.Socket;
 import java.rmi.RemoteException;
@@ -124,8 +125,10 @@ public class VSInvocationHandler implements InvocationHandler, Serializable {
         @Override
         public Object[] call() throws Exception {
             // TODO: Handle Exceptions
-            // TODO: Receive as ArrayList<Object> for atomicity
-            ArrayList<Object> returnPacket = (ArrayList<Object>) objectConnection.receiveObject();
+            Object object = objectConnection.receiveObject();
+            if(object instanceof InvocationTargetException)
+                throw new RemoteException("Invocation Failed, the desired auction probably doesn't exist");
+            ArrayList<Object> returnPacket = (ArrayList<Object>) object;
             Object response = returnPacket.get(0);
             Object responseCallID = returnPacket.get(1);
             Object responseSeqNr = returnPacket.get(2);
